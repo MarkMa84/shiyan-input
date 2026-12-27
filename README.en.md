@@ -1,4 +1,4 @@
-# voice-input
+# ShengZhi Input (声智输入法)
 
 A local speech-to-text server: text appears while you talk, your data stays on your machine,
 Chinese is accurate, and your jargon can be taught.
