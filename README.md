@@ -1,5 +1,7 @@
 # voice-input
 
+> English: [README.en.md](README.en.md) ｜ 给 AI agent 的复刻步骤：[AGENT.md](AGENT.md)
+
 本地语音听写服务（HTTP）。**按停顿切成小段，每段立刻识别、立刻回填**——边说边能看到字，
 比逐字流式只慢一点点，但部署简单得多（不用流式模型、不用长连接）。
 
@@ -84,6 +86,8 @@ ASR_MODEL=sensevoice python3 asr_server.py  # 换 SenseVoice
 ## 目录
 
 ```
+README.md / README.en.md   说明（中/英）
+AGENT.md                   给 AI agent 的复刻步骤
 server/asr_server.py   服务本体
 server/hotwords.txt    热词表（种子）
 deploy/voice-input.service  systemd 模板
