@@ -5,17 +5,48 @@
 **A speech-to-text service you can run on your own machine: text appears while you talk, Chinese is accurate,
 your jargon can be taught, and nothing leaves your box.**
 
-A dictation backend for AI agents, input methods and self-hosted toolchains — one process, one port,
-a few HTTP endpoints, plug it in and it listens.
-
 ---
 
-## The problem it solves
+## The diagnosis: five common ways to add speech input — and where each hurts
 
-- **Cloud dictation**: audio is uploaded, billed per minute, proper nouns and domain terms get misheard, and it dies without a network.
-- **Rolling your own open models**: you have to wire VAD, segmentation, punctuation, hotwords, correction, polish —
-  a lot of glue, and it is fiddly to tune.
-- **voice-input**: does all of that and ships it as one service. Start it, and you have a port.
+| Common approach | What it is | Where it hurts |
+|---|---|---|
+| **Cloud dictation API** | upload audio, pay per minute | data leaves your machine; dies without a network; proper nouns and domain jargon get misheard; gets expensive |
+| **Local Whisper, one shot** | transcribe after the recording ends (faster-whisper / whisper.cpp) | you wait until you finish speaking — no text while talking; slow on long audio; no hotwords |
+| **Streaming ASR models** | a dedicated streaming model emits words as you go | needs a separate streaming model; often no punctuation; accuracy is usually below an offline model of the same size; more integration work |
+| **Wire the pipeline yourself** (VAD + ASR + punctuation + hotwords + LLM rewrite) | stitch open-source pieces | every piece needs tuning; the LLM rewrite drifts; hard to debug when it breaks |
+| **LLM text-only correction** | hand the transcript to an LLM to fix it | it never heard the audio, so it can only guess — and nothing stops a bad guess |
+
+## Our prescription — what we do about each of those
+
+Not a re-shell of the same parts — it fills the gap where each of those five approaches gets stuck:
+
+1. **Pause-segment + backfill: streaming feel without a streaming model** — for "Whisper waits till you finish" and "streaming models are less accurate / lack punctuation". Cut speech into short segments at pauses; each is transcribed the moment it ends and filled in immediately.
+2. **Two models, one switch** — for "one deployment, one model". Default **Fun-ASR-Nano** (accurate, teaches hotwords); tight on VRAM, use **SenseVoiceSmall** (fast, low memory). Same service, same API, one env var.
+3. **Hotwords you can teach — and that grow by themselves** — for "names and jargon keep coming out wrong". One word per line in a text file; hot-reloaded (Nano); words you corrected are added automatically (see the word bank section below).
+4. **Polish tidies, never rewrites** — for "LLM rewrites drift". Optional OpenAI-compatible endpoint only drops fillers, adds punctuation and stitches sentences broken by pauses — **using only words from the transcript**. Drift, shrinkage or a lost number and the polish is discarded.
+5. **Suspicion → re-listen (a self-repair loop)** — for "LLM text-only correction cannot be verified". When polish finds a sentence that reads wrong, it flags it: the service sends **that audio segment** (with context) back to the ASR to be heard again, then polishes once more. Words change by re-hearing, not guessing. (Our flagship point — see below.)
+6. **No hallucination in silence** — for "the model invents words in quiet". A peak-energy gate keeps pure-noise segments away from the model.
+7. **Local, free, no cloud** — for "cloud dictation costs money, needs the network, leaks data". Plain Python + public models (weights downloaded by you, not in the repo); no account, no quota, data stays home.
+8. **Minimal API** — for "wiring a dictation stack takes a pile of glue". Two endpoints: `POST /asr` (one wav) and `POST /asr/stream` (push chunks); replies are JSON text.
+9. **Multilingual** — Chinese, English, plus Japanese, Korean and Cantonese (SenseVoice: five languages; Nano: zh/en/ja plus dialects and accents).
+
+## Our flagship point: suspicion → re-listen — two mainstream paths each solve half; we close the loop
+
+This idea is rare in public projects. Looking at whisper, FunASR, sherpa-onnx and the usual patterns, there are only two mainstream paths and each does half the job:
+
+| Mainstream approach | The half it solves | The half it cannot |
+|---|---|---|
+| **Confidence-gated re-decode**: Whisper's logprob/compression-ratio retry, asr-enhancer's secondary ASR on low-confidence segments | notices "this bit was not heard clearly" → re-hears it | only reads the model's own score; cannot tell "this sentence does not read right / contradicts what came before" |
+| **LLM text-only correction**: hand the transcript to an LLM to fix (the common paper approach) | spots "this sentence reads wrong" | never heard the audio, so it can only guess — and nothing stops a bad guess |
+| **This project: the two joined into a loop** | the LLM flags "this sentence reads wrong" → **that audio segment** (with context) goes back to the ASR to be heard again → polish once more | words change by re-hearing, not guessing; closed loop |
+
+So it is not "we added an LLM polish step": **the side that judges has no ears, the side with ears has no judgement** — joining them is what makes it repair itself.
+
+## Hotwords are not a dead list — they are a word bank that grows
+
+- **What exists now**: a hotword list, one word per line, hot-reloaded (Nano); plus **self-cleaning** — when a user corrects a transcript, the corrected words are extracted into the hotword list automatically. It learns your jargon as you use it.
+- **Where we are going**: **MoE-style multiple word banks chosen by context** — a separate list per setting (tech terms / daily words / a project's proper nouns); look back at what you said in the previous sentences to infer the topic and pick the matching bank. Surveyed around: others only offer "pass a batch of words per request" or "blend several banks with fixed weights" — none pick by topic. That is our direction.
 
 ## Who it is for · Use cases
 
@@ -26,30 +57,6 @@ a few HTTP endpoints, plug it in and it listens.
 | Meetings / interviews / long recordings | streaming endpoint for live text, or send whole files to `/asr` |
 | Privacy-sensitive / intranet / offline | inference is local: no network, no billing, no third party |
 | Machines with little VRAM | switch to `SenseVoiceSmall` (fast, low memory) |
-
-## Highlights
-
-1. **Pause-segment + backfill — streaming feel without a streaming model.** Speech is cut into short segments
-   at pauses; each segment is transcribed the moment it ends and filled in right away. You see your words as you talk,
-   only a bit slower than true streaming — and deployment is far simpler (no streaming model, no long-lived socket).
-2. **Two models, one switch.** Default **Fun-ASR-Nano** (accurate, supports hotwords); tight on VRAM, use
-   **SenseVoiceSmall**. Same service, same API — change one environment variable, no code change.
-3. **Hotwords you can teach.** One word per line in a text file; edit and it takes effect without a restart (Nano).
-   Names, jargon, product names — recognised right away.
-4. **Polish tidies, never rewrites.** Optional OpenAI-compatible endpoint drops filler words, adds punctuation
-   and stitches sentences broken by pauses — **using only words from the transcript**. If it drifts, shrinks or loses
-   a number, the polish is discarded and the raw transcript is used.
-5. **Suspicion → re-listen (a self-repair loop).** When the polish step finds a sentence that reads wrong or does not
-   hang together, it flags it as suspect: the service sends **that audio segment** (with a bit of context on both
-   sides) back to the ASR to be heard again, then polishes once more. The words are changed by re-recognition, not by
-   the model guessing.
-6. **No hallucination in silence.** A peak-energy gate keeps pure-noise segments away from the model, so it cannot invent
-   words in quiet.
-7. **Local, free, no cloud.** Plain Python plus public models; weights are downloaded by you (not in the repo);
-   no account, no quota, data stays on the machine.
-8. **Minimal API.** `POST /asr` (one wav) and `POST /asr/stream` (push chunks) are all you need; replies are plain JSON.
-9. **Chinese + English**, and the models also cover Japanese, Korean and Cantonese (SenseVoice: five languages;
-   Nano: zh/en/ja plus dialects and accents).
 
 ## 30-second start
 
