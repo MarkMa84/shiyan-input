@@ -14,10 +14,9 @@ heard again and polishes once more — errors are fixed by re-hearing, not guess
 
 ## Who it is for
 
-- You want a **local** dictation / voice-input backend instead of paying a cloud API by the minute
-- Privacy-sensitive, intranet or offline environments — audio must not leave the machine
-- You want to give an AI agent ears, or turn meetings, interviews and long recordings into text
-- Limited VRAM (switch to `sensevoice` and it still runs)
+- **Save money**: tired of paying a cloud speech service by the minute — runs here, for free
+- **Privacy**: anything you say must not leave your machine
+- **Tired of dumb input**: unhappy with mainstream voice input — it does not know your jargon or how you talk
 
 ## Features
 
