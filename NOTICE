@@ -1,0 +1,8 @@
+拾言 / SmartVoice Input
+Copyright 2026 MarkMa84
+
+This repository uses the following upstream models (downloaded separately, not bundled):
+- FunAudioLLM/Fun-ASR-Nano-2512 — Apache License 2.0
+- iic/SenseVoiceSmall — Apache License 2.0
+
+See the upstream model cards for their license terms.
