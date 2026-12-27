@@ -117,3 +117,5 @@ requirements.txt
 Model licenses: see the upstream repos (`FunAudioLLM/Fun-ASR-Nano`, `iic/SenseVoiceSmall`).
 
 Author: MarkMa84 (China) · https://github.com/MarkMa84
+
+License: Apache-2.0 (see [LICENSE](LICENSE))
