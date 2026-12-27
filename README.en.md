@@ -41,6 +41,15 @@ What we run today, on one small box:
 | Python | 3.12 |
 In short: one 8GB consumer GPU is enough, and it still runs other things at the same time.
 
+## Which model to pick
+| | nano (Fun-ASR-Nano, default) | sensevoice (SenseVoiceSmall) |
+|---|---|---|
+| Strengths | smarter, more flexible; accurate Chinese; hotwords you can teach | steady and fast; light on resources; fine for short phrases |
+| Costs | can be *too* flexible (rewrites a word on its own); needs more VRAM and compute (~3.6GB) | more rigid; no hotwords; proper nouns come out wrong more often |
+| Model size | 2.0GB | 0.9GB |
+| Pick it when | Chinese is your main language | VRAM/compute is tight, or you just want speed — still usable |
+If you mostly speak English, consider mainstream English models such as Whisper large / turbo (outside this repo).
+
 ## Quick start
 
 ```bash
