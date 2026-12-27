@@ -95,3 +95,7 @@ requirements.txt
 ```
 
 模型许可见各自仓库（FunAudioLLM/Fun-ASR-Nano、iic/SenseVoiceSmall）。
+
+---
+
+作者：MarkMa84（中国） · https://github.com/MarkMa84
