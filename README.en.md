@@ -29,6 +29,18 @@ heard again and polishes once more — errors are fixed by re-hearing, not guess
 - **Multilingual**: Chinese / English / Japanese / Korean / Cantonese
 - **Plain Python service**: download model weights yourself; no account, no quota, no network calls
 
+## Requirements
+What we run today, on one small box:
+| Item | Our setup |
+|---|---|
+| Host | x86_64 mini PC, Ubuntu 24.04 |
+| CPU / RAM | 8 cores / 32GB |
+| GPU | NVIDIA RTX 2060 SUPER, 8GB VRAM |
+| VRAM | ~3.6GB for nano (both models loaded); sensevoice uses less |
+| Disk | nano model 2.0GB; sensevoice model 0.9GB |
+| Python | 3.12 |
+In short: one 8GB consumer GPU is enough, and it still runs other things at the same time.
+
 ## Quick start
 
 ```bash
