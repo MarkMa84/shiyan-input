@@ -8,6 +8,13 @@
 
 > English: [README.en.md](README.en.md) ｜ 给 AI agent 的复刻步骤：[AGENT.md](AGENT.md)
 
+## 适合谁
+
+- 想要一个**自己机器上跑**的听写/语音输入后端，不想按分钟给云服务付钱
+- 隐私敏感、内网或离线环境，音频不能出门
+- 想给 AI agent 加一只耳朵，或把会议、访谈、长录音转成文字
+- 显存不多（换 `sensevoice` 照样跑）
+
 ## 特性
 
 - **两个模型，一个开关**：`nano`（Fun-ASR-Nano，默认，准、支持热词）／`sensevoice`（SenseVoiceSmall，快、省显存）
