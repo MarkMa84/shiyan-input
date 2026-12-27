@@ -1,0 +1,15 @@
+[Unit]
+Description=voice-input local ASR dictation server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/voice-input/server
+Environment=ASR_MODEL=nano
+Environment=ASR_PORT=8902
+ExecStart=/usr/bin/python3 %h/voice-input/server/asr_server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target

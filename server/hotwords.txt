@@ -1,0 +1,14 @@
+# 热词表（每行一个，最多 200 个；# 开头是注释）
+# 只在 ASR_MODEL=nano 时生效（Fun-ASR-Nano 支持热词；SenseVoice 不支持）
+# 放你常说到的人名、术语、产品名，识别会更准。改完不用重启，服务自己热更新。
+FunASR
+Paraformer
+SenseVoice
+Fun-ASR-Nano
+whisper
+GitHub
+PostgreSQL
+DeepSeek
+Qwen
+Claude
+OpenClaw
