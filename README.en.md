@@ -1,4 +1,4 @@
-# 声智输入法
+# 拾音
 
 **SmartVoice Input** · a local speech-to-text server: text appears while you talk, your data stays on your machine,
 Chinese is accurate, and your jargon can be taught.
